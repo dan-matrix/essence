@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Калькулятор сущностей: Ярость, Скала, Ветер</title>
+    <style>
+        *{box-sizing:border-box;user-select:none;}
+body{background:#0a0f18;font-family:'Segoe UI',Roboto,sans-serif;margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:24px;}
+.container{max-width:1300px;width:100%;background:#111827;border-radius:2rem;box-shadow:0 20px 40px rgba(0,0,0,0.5);padding:1.8rem;}
+h1{font-size:2rem;font-weight:700;margin:0 0 0.25rem 0;color:#FFD966;}
+.sub{color:#c5d5f0;border-left:3px solid #f4b942;padding-left:12px;margin-bottom:2rem;font-size:0.95rem;}
+.entities-grid{display:flex;flex-wrap:wrap;gap:1.5rem;margin-bottom:2.5rem;}
+.entity-card{flex:1;min-width:240px;background:#0f1722;border-radius:1.8rem;padding:1.2rem;border:1px solid #f4b94240;box-shadow:0 10px 20px rgba(0,0,0,0.4);}
+.entity-card:hover{border-color:#f4b942;}
+.entity-title{font-size:1.7rem;font-weight:800;margin-bottom:0.75rem;display:flex;align-items:center;gap:10px;color:#e2e8f0;}
+.title-icon{font-size:2rem;}
+.stat-list{background:#0a0f18;border-radius:1.2rem;padding:0.8rem 1rem;margin:1rem 0;font-size:0.9rem;}
+.stat-item{display:flex;justify-content:space-between;border-bottom:1px solid #2a3e4e;padding:6px 0;}
+.stat-item:last-child{border-bottom:none;}
+.stat-name{color:#cbd5e6;}
+.stat-value{font-family:monospace;font-weight:700;padding:0 6px;border-radius:20px;}
+.positive{color:#6fcf97;}
+.negative{color:#f15b6e;}
+.neutral{color:#f4c542;}
+.counter-area{display:flex;align-items:center;justify-content:space-between;background:#060b10;border-radius:3rem;padding:0.4rem 0.6rem;margin-top:0.7rem;}
+.counter-label{font-size:0.85rem;font-weight:600;color:#cbd5e6;}
+.counter-control{display:flex;align-items:center;gap:12px;}
+.counter-btn{background:#2c4c6c;border:none;font-size:1.4rem;font-weight:bold;width:34px;height:34px;border-radius:40px;color:white;cursor:pointer;}
+.counter-btn:active{transform:scale(0.92);}
+.counter-value{font-size:1.3rem;font-weight:800;min-width:48px;text-align:center;background:#00000066;border-radius:30px;font-family:monospace;color:#fff;}
+.result-panel{background:#0a111a;border-radius:1.8rem;padding:1.3rem;margin-top:0.5rem;border:1px solid #f4b94240;}
+.result-title{font-size:1.4rem;font-weight:600;display:flex;align-items:center;gap:12px;border-bottom:2px solid #f4b94280;padding-bottom:0.5rem;margin-bottom:1.2rem;color:#e2e8f0;}
+.stats-final-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;}
+.final-stat-card{background:#0a111a;border-radius:1.2rem;padding:0.8rem;text-align:center;border:1px solid #2f4f5e;}
+.final-stat-name{font-size:0.85rem;text-transform:uppercase;letter-spacing:1px;color:#cbd5e6;}
+.final-stat-number{font-size:2rem;font-weight:800;font-family:monospace;line-height:1.2;}
+.reset-btn{margin-top:1.5rem;background:#2c4c6c;border:none;padding:0.7rem 1.5rem;border-radius:3rem;font-weight:bold;color:white;cursor:pointer;}
+.reset-btn:hover{background:#4a6f8f;}
+footer{text-align:center;font-size:0.7rem;color:#5b7a95;margin-top:2rem;}
+@media (max-width:760px){.container{padding:1rem;}.entity-title{font-size:1.3rem;}.final-stat-number{font-size:1.5rem;}}
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>⚔️ СИНТЕЗ СУЩНОСТЕЙ ⚡</h1>
+    <div class="sub">Соберите армию из сущностей: Ярость, Скала, Ветер — параметры суммируются автоматически</div>
+
+    <div class="entities-grid">
+        <!-- КАРТОЧКА ЯРОСТИ -->
+        <div class="entity-card" id="card-rage">
+            <div class="entity-title">
+                <span class="title-icon">🔥</span> ЯРОСТЬ
+            </div>
+            <div class="stat-list">
+                <div class="stat-item"><span class="stat-name">Точность</span><span class="stat-value negative">-5</span></div>
+                <div class="stat-item"><span class="stat-name">Урон</span><span class="stat-value positive">+5</span></div>
+                <div class="stat-item"><span class="stat-name">Блок</span><span class="stat-value positive">+3</span></div>
+                <div class="stat-item"><span class="stat-name">Уворот</span><span class="stat-value negative">-2</span></div>
+                <div class="stat-item"><span class="stat-name">Броня</span><span class="stat-value neutral">0</span></div>
+                <div class="stat-item"><span class="stat-name">ХП</span><span class="stat-value neutral">0</span></div>
+            </div>
+            <div class="counter-area">
+                <span class="counter-label">⚡ Количество сущностей</span>
+                <div class="counter-control">
+                    <button class="counter-btn" data-entity="rage" data-delta="-1">−</button>
+                    <span class="counter-value" id="rage-count">0</span>
+                    <button class="counter-btn" data-entity="rage" data-delta="1">+</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- КАРТОЧКА СКАЛЫ -->
+        <div class="entity-card" id="card-rock">
+            <div class="entity-title">
+                <span class="title-icon">🪨</span> СКАЛА
+            </div>
+            <div class="stat-list">
+                <div class="stat-item"><span class="stat-name">Точность</span><span class="stat-value positive">+2</span></div>
+                <div class="stat-item"><span class="stat-name">Урон</span><span class="stat-value negative">-4</span></div>
+                <div class="stat-item"><span class="stat-name">Блок</span><span class="stat-value negative">-1</span></div>
+                <div class="stat-item"><span class="stat-name">Уворот</span><span class="stat-value negative">-1</span></div>
+                <div class="stat-item"><span class="stat-name">Броня</span><span class="stat-value positive">+2</span></div>
+                <div class="stat-item"><span class="stat-name">ХП</span><span class="stat-value positive">+35</span></div>
+            </div>
+            <div class="counter-area">
+                <span class="counter-label">⛰️ Количество сущностей</span>
+                <div class="counter-control">
+                    <button class="counter-btn" data-entity="rock" data-delta="-1">−</button>
+                    <span class="counter-value" id="rock-count">0</span>
+                    <button class="counter-btn" data-entity="rock" data-delta="1">+</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- КАРТОЧКА ВЕТРА -->
+        <div class="entity-card" id="card-wind">
+            <div class="entity-title">
+                <span class="title-icon">🌬️</span> ВЕТЕР
+            </div>
+            <div class="stat-list">
+                <div class="stat-item"><span class="stat-name">Точность</span><span class="stat-value positive">+3</span></div>
+                <div class="stat-item"><span class="stat-name">Урон</span><span class="stat-value negative">-3</span></div>
+                <div class="stat-item"><span class="stat-name">Блок</span><span class="stat-value negative">-1</span></div>
+                <div class="stat-item"><span class="stat-name">Уворот</span><span class="stat-value positive">+4</span></div>
+                <div class="stat-item"><span class="stat-name">Броня</span><span class="stat-value negative">-1</span></div>
+                <div class="stat-item"><span class="stat-name">ХП</span><span class="stat-value negative">-5</span></div>
+            </div>
+            <div class="counter-area">
+                <span class="counter-label">🍃 Количество сущностей</span>
+                <div class="counter-control">
+                    <button class="counter-btn" data-entity="wind" data-delta="-1">−</button>
+                    <span class="counter-value" id="wind-count">0</span>
+                    <button class="counter-btn" data-entity="wind" data-delta="1">+</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- БЛОК РЕЗУЛЬТАТОВ С ВСЕМИ ПАРАМЕТРАМИ -->
+    <div class="result-panel">
+        <div class="result-title">
+            📊 ИТОГОВЫЕ ХАРАКТЕРИСТИКИ
+            <span style="font-size: 0.85rem; background: #00000055; padding: 0 10px; border-radius: 40px;">сумма всех сущностей</span>
+        </div>
+        <div class="stats-final-grid" id="final-stats-grid">
+            <!-- динамически заполняем через JS, но создадим структуру заранее либо скриптом -->
+        </div>
+        <div style="display: flex; justify-content: flex-end;">
+            <button class="reset-btn" id="resetAllBtn">⟳ Сбросить все (0 сущностей)</button>
+        </div>
+    </div>
+    <footer>★ Каждая сущность влияет на параметры. Увеличивайте/уменьшайте количество — итоги пересчитываются в реальном времени.</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // 1. База данных модификаторов для каждой сущности
+    // --------------------------------------------------------------
+    const ENTITY_STATS = {
+        rage: {    // Ярость
+            точность: -5,
+            урон: 5,
+            блок: 3,
+            уворот: -2,
+            броня: 0,
+            хп: 0
+        },
+        rock: {    // Скала
+            точность: 2,
+            урон: -4,
+            блок: -1,
+            уворот: -1,
+            броня: 2,
+            хп: 35
+        },
+        wind: {    // Ветер
+            точность: 3,
+            урон: -3,
+            блок: -1,
+            уворот: 4,
+            броня: -1,
+            хп: -5
+        }
+    };
+
+    // Список всех возможных параметров для отображения (порядок важен)
+    const STAT_KEYS = ['точность', 'урон', 'блок', 'уворот', 'броня', 'хп'];
+    // Человеко-читаемые названия (можно и так оставить, но ключи и так ок)
+    const STAT_NAMES_RU = {
+        точность: '🎯 Точность',
+        урон: '⚔️ Урон',
+        блок: '🛡️ Блок',
+        уворот: '💨 Уворот',
+        броня: '🧱 Броня',
+        хп: '❤️ ХП'
+    };
+
+    // Текущее количество каждой сущности (по умолчанию 0)
+    let counts = {
+        rage: 0,
+        rock: 0,
+        wind: 0
+    };
+
+    // DOM элементы для отображения счетчиков
+    const rageCountSpan = document.getElementById('rage-count');
+    const rockCountSpan = document.getElementById('rock-count');
+    const windCountSpan = document.getElementById('wind-count');
+    const finalStatsContainer = document.getElementById('final-stats-grid');
+
+    // --------------------------------------------------------------
+    // Функция вычисления итоговых параметров (чистая математика)
+    // --------------------------------------------------------------
+    function computeTotalStats() {
+        // Начинаем с нулевых значений
+        const total = {
+            точность: 0,
+            урон: 0,
+            блок: 0,
+            уворот: 0,
+            броня: 0,
+            хп: 0
+        };
+
+        // Добавляем вклад каждой сущности с учётом её количества
+        // Ярость
+        if (counts.rage > 0) {
+            const mod = ENTITY_STATS.rage;
+            total.точность += mod.точность * counts.rage;
+            total.урон += mod.урон * counts.rage;
+            total.блок += mod.блок * counts.rage;
+            total.уворот += mod.уворот * counts.rage;
+            total.броня += mod.броня * counts.rage;
+            total.хп += mod.хп * counts.rage;
+        }
+        // Скала
+        if (counts.rock > 0) {
+            const mod = ENTITY_STATS.rock;
+            total.точность += mod.точность * counts.rock;
+            total.урон += mod.урон * counts.rock;
+            total.блок += mod.блок * counts.rock;
+            total.уворот += mod.уворот * counts.rock;
+            total.броня += mod.броня * counts.rock;
+            total.хп += mod.хп * counts.rock;
+        }
+        // Ветер
+        if (counts.wind > 0) {
+            const mod = ENTITY_STATS.wind;
+            total.точность += mod.точность * counts.wind;
+            total.урон += mod.урон * counts.wind;
+            total.блок += mod.блок * counts.wind;
+            total.уворот += mod.уворот * counts.wind;
+            total.броня += mod.броня * counts.wind;
+            total.хп += mod.хп * counts.wind;
+        }
+
+        return total;
+    }
+
+    // Функция для обновления UI: отрисовать итоговые статы + обновить цифры счетчиков на панелях
+    function refreshUI() {
+        // 1. Обновляем отображение счетчиков на карточках
+        rageCountSpan.textContent = counts.rage;
+        rockCountSpan.textContent = counts.rock;
+        windCountSpan.textContent = counts.wind;
+
+        // 2. Получаем свежие итоговые значения
+        const totals = computeTotalStats();
+
+        // 3. Отрисовываем сетку финальных параметров
+        //    Создаем новые элементы, чтобы избежать лишних багов с обновлением (полная перерисовка)
+        finalStatsContainer.innerHTML = '';
+        
+        for (let statKey of STAT_KEYS) {
+            const value = totals[statKey];
+            // Определяем класс для цвета (положительный / отрицательный / ноль)
+            let valueClass = '';
+            if (value > 0) valueClass = 'positive';
+            else if (value < 0) valueClass = 'negative';
+            else valueClass = 'neutral';
+            
+            // Создаем карточку параметра
+            const statCard = document.createElement('div');
+            statCard.className = 'final-stat-card';
+            
+            const statNameSpan = document.createElement('div');
+            statNameSpan.className = 'final-stat-name';
+            statNameSpan.textContent = STAT_NAMES_RU[statKey] || statKey.charAt(0).toUpperCase() + statKey.slice(1);
+            
+            const statNumberSpan = document.createElement('div');
+            statNumberSpan.className = `final-stat-number ${valueClass}`;
+            // Отображаем число со знаком
+            const sign = (value > 0 ? '+' : (value < 0 ? '' : ''));
+            statNumberSpan.textContent = (value === 0 ? '0' : (value > 0 ? `+${value}` : `${value}`));
+            
+            statCard.appendChild(statNameSpan);
+            statCard.appendChild(statNumberSpan);
+            finalStatsContainer.appendChild(statCard);
+        }
+        
+        // Доп. визуальный эффект: если все сущности равны нулю, показываем нолики
+        if (counts.rage === 0 && counts.rock === 0 && counts.wind === 0) {
+            // Небольшая подсказка - можно ничего не менять, отображается 0 везде.
+            // но добавим легкую "нейтральную" заметку в консоль не нужно.
+        }
+    }
+
+    // Функция изменения количества сущности (delta: +1 или -1, с проверкой границ)
+    function modifyEntityCount(entity, delta) {
+        let newVal = counts[entity] + delta;
+        // Не даём уйти в минус, максимум не ограничиваем (можно хоть 1000, но для UX разумно без потолка)
+        if (newVal < 0) newVal = 0;
+        // Можно добавить мягкий лимит сверху, но по заданию "выбираю 10 сущностей каждого типа",
+        // однако границ нет, но сделаем большой запас (можно и 999) - нет ограничений.
+        // Поставим необязательный лимит 99999 для адекватности интерфейса, но пользователь может набрать и 100+.
+        if (newVal > 9999) newVal = 9999;   // защита от бесконечного клика
+        counts[entity] = newVal;
+        refreshUI();
+    }
+
+    // Сброс всех количеств в 0
+    function resetAllCounts() {
+        counts.rage = 0;
+        counts.rock = 0;
+        counts.wind = 0;
+        refreshUI();
+    }
+
+    // --------------------------------------------------------------
+    // Обработчики событий (делегирование через контейнер либо прямые кнопки)
+    // --------------------------------------------------------------
+    function setupEventListeners() {
+        // Универсальный способ: все кнопки с классом .counter-btn обрабатываем через родителя
+        const container = document.querySelector('.entities-grid');
+        if (container) {
+            container.addEventListener('click', (e) => {
+                const btn = e.target.closest('.counter-btn');
+                if (!btn) return;
+                const entity = btn.getAttribute('data-entity');
+                const deltaRaw = btn.getAttribute('data-delta');
+                if (!entity || deltaRaw === null) return;
+                const delta = parseInt(deltaRaw, 10);
+                if (isNaN(delta)) return;
+                // entity может быть 'rage', 'rock', 'wind'
+                if (entity === 'rage' || entity === 'rock' || entity === 'wind') {
+                    modifyEntityCount(entity, delta);
+                }
+            });
+        }
+        
+        // Кнопка сброса
+        const resetBtn = document.getElementById('resetAllBtn');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                resetAllCounts();
+            });
+        }
+        
+        // Дополнительно: поддержка касания, мобильные – все ок.
+    }
+
+    // Инициализация страницы: первоначальный показ (0 сущностей)
+    function init() {
+        // Убедимся, что значения все нулевые
+        counts.rage = 0;
+        counts.rock = 0;
+        counts.wind = 0;
+        refreshUI();
+        setupEventListeners();
+        
+        // Для удобства тестирования примера "10 сущностей каждого типа"
+        // Можно добавить скрытую возможность? Нет, но пользователь сам нажмёт.
+        // однако в интерфейсе, чтобы показать что работает, мы можем сделать быстрый пример? 
+        // Добавим маленькое примечание подсказку — кнопку быстрой установки не будем,
+        // чтобы не нарушать основной концепции, но можно скрытый текст или по двойному клику?
+        // По заданию: "Допустим, я выбираю 10 сущностей каждого типа" - это требование к логике.
+        // Пользователь может сам нажать + возле каждой сущности 10 раз - калькуляция корректа.
+        // Продемонстрируем работоспособность: при нажатии плюса итог меняется.
+        // А для наглядности добавим мягкую подсказку при первом запуске.
+        const helper = document.createElement('div');
+        // Аккуратно, но не спамить. Просто сообщение в консоль и плавающий тост? Не нужно.
+    }
+    
+    // Запускаем всё при загрузке DOM
+    document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
